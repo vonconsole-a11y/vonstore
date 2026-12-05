@@ -3,15 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0c">
 <title>VonStore</title>
+<!--vonstore-version:3-->
 <style>
 :root{--bg:#0b0b0c;--s:#1c1c1e;--s2:#232326;--b:#333338;--t:#f5f5f6;--d:#b6b6bd;--f:#7a7a82;--r:#c42b1c;--r2:#e2402a;font-family:'Segoe UI',Inter,system-ui,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:linear-gradient(180deg,#141415,#0b0b0c 340px),var(--bg);color:var(--t);min-height:100vh}
+body{background:linear-gradient(180deg,#141415,#0b0b0c 340px),var(--bg);color:var(--t);min-height:100vh;-webkit-font-smoothing:antialiased}
 button{font-family:inherit;cursor:pointer}
-header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;padding:12px 20px;background:rgba(20,20,21,.93);backdrop-filter:blur(16px);border-bottom:1px solid #26262a}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;padding:12px 20px;padding-top:max(12px,env(safe-area-inset-top));background:rgba(20,20,21,.93);backdrop-filter:blur(16px);border-bottom:1px solid #26262a}
 .brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:17px}
-.mark{width:28px;height:28px;border-radius:6px;background:var(--r);display:grid;place-items:center;font-size:15px}
+.mark{width:28px;height:28px;border-radius:6px;background:var(--r);display:grid;place-items:center;font-size:13px}
 header input{flex:1;max-width:420px;margin-left:auto;background:var(--s);border:1px solid var(--b);border-radius:8px;padding:9px 13px;color:var(--t);font-size:14px;outline:0}
 header input:focus{border-color:var(--r)}
 main{max-width:1200px;margin:0 auto;padding:24px 20px 80px}
@@ -27,20 +29,24 @@ h1{font-size:24px}.sub{color:var(--d);font-size:13.5px;margin:4px 0 18px}
 .ico{width:46px;height:46px;border-radius:10px;background:var(--r) center/cover;flex:none;display:grid;place-items:center;font-weight:700}
 .nm{font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mt{font-size:12px;color:var(--f);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.empty{text-align:center;color:var(--f);padding:80px 20px}
+.empty{text-align:center;color:var(--f);padding:80px 20px;line-height:1.7}
+.empty button{margin-top:14px;background:var(--s);border:1px solid var(--b);color:var(--t);border-radius:8px;padding:8px 18px;font-size:13.5px}
+.skel{height:190px;border-radius:12px;background:linear-gradient(90deg,var(--s),var(--s2),var(--s));background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:30px 14px;z-index:20}
 .ov.on{display:flex}
 .md{background:var(--s);border:1px solid var(--b);border-radius:14px;width:100%;max-width:760px;padding:22px;position:relative}
-.x{position:absolute;top:10px;right:14px;background:none;border:0;color:var(--d);font-size:26px}
-.hd{display:flex;gap:14px;align-items:center;margin-bottom:16px}.hd .ico{width:68px;height:68px;border-radius:15px}
+.x{position:absolute;top:10px;right:14px;background:none;border:0;color:var(--d);font-size:26px;z-index:2}
+.hd{display:flex;gap:14px;align-items:center;margin-bottom:16px;padding-right:24px}.hd .ico{width:68px;height:68px;border-radius:15px}
 .go{background:var(--r);color:#fff;border:0;border-radius:8px;padding:10px 22px;font-weight:600;font-size:14px;margin-left:auto;text-decoration:none}
 .go:hover{background:var(--r2)}
-.shots{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;margin-bottom:14px}
-.shots img{height:220px;border-radius:9px;border:1px solid var(--b)}
+.shots{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;margin-bottom:14px;scroll-snap-type:x proximity}
+.shots img{height:240px;border-radius:9px;border:1px solid var(--b);cursor:zoom-in;scroll-snap-align:start;flex:none}
 .desc{color:var(--d);font-size:14px;line-height:1.6;white-space:pre-wrap}
 .dev{display:flex;align-items:center;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid #26262a;font-size:13px;color:var(--d)}
 .dev img,.dev i{width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--s2);display:grid;place-items:center;font-style:normal}
-.setup{max-width:420px;margin:80px auto;text-align:center}.setup input{width:100%;margin:14px 0;background:var(--s);border:1px solid var(--b);border-radius:8px;padding:10px;color:var(--t)}
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:30;padding:20px;cursor:zoom-out}
+.lb.on{display:flex}.lb img{max-width:100%;max-height:100%;border-radius:8px}
 </style>
 </head>
 <body>
@@ -55,14 +61,18 @@ h1{font-size:24px}.sub{color:var(--d);font-size:13.5px;margin:4px 0 18px}
   <div class="grid" id="grid"></div>
 </main>
 <div class="ov" id="ov"><div class="md" id="md"></div></div>
+<div class="lb" id="lb"><img id="lbi" alt=""></div>
 <script>
-/* Mağaza listesi, konsolun yazdığı "<kullanıcı>/<repo>/store.json" dosyasından okunur.
-   Bu sayfa GitHub Pages'te (kullanici.github.io/vonstore/) açılırsa depo otomatik bulunur.
-   Aksi halde ilk açılışta GitHub kullanıcı adı sorulur veya ?owner=...&repo=... verilebilir. */
-const LS='vonstore_cfg';
-const cfg=Object.assign({owner:'',repo:'vonstore'},JSON.parse(localStorage.getItem(LS)||'{}'));
-const m=location.hostname.match(/^(.+)\.github\.io$/);
-if(m){cfg.owner=m[1];const p=location.pathname.split('/')[1];if(p&&p!=='index.html')cfg.repo=p;}
+/* Mağaza listesi "<kullanıcı>/<repo>/store.json" dosyasından okunur. Kullanıcı adı SORULMAZ:
+   1) VonConsole mağazayı yüklerken kullanıcı adını sayfaya gömer,
+   2) github.io adresinden otomatik bulunur,
+   3) hiçbiri yoksa aynı klasördeki store.json okunur.
+   Son başarılı liste cihazda saklanır, sayfa yenilenince anında görünür. */
+window.VONSTORE_CFG={"owner":"vonconsole-a11y","repo":"vonstore"};
+const LS_CACHE='vonstore_cache_v3';
+const cfg=Object.assign({owner:'',repo:'vonstore'},window.VONSTORE_CFG||{});
+const hm=location.hostname.match(/^(.+)\.github\.io$/);
+if(hm){cfg.owner=hm[1];const p=location.pathname.split('/')[1];if(p&&p!=='index.html')cfg.repo=p;}
 const qs=new URLSearchParams(location.search);
 if(qs.get('owner'))cfg.owner=qs.get('owner');if(qs.get('repo'))cfg.repo=qs.get('repo');
 
@@ -71,20 +81,34 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cssUrl=u=>u?`background-image:url('${String(u).replace(/'/g,'%27')}')`:'';
 
-async function load(){
-  if(!cfg.owner){
-    $('grid').innerHTML='<div class="setup" style="grid-column:1/-1"><b>Mağaza deposu</b><input id="own" placeholder="GitHub kullanıcı adı"><button class="go" id="sv" style="margin:0">Kaydet</button></div>';
-    $('sv').onclick=()=>{const v=$('own').value.trim();if(!v)return;localStorage.setItem(LS,JSON.stringify({owner:v,repo:cfg.repo}));location.reload();};
-    return;
-  }
-  const urls=[`https://raw.githubusercontent.com/${cfg.owner}/${cfg.repo}/main/store.json?t=${Date.now()}`,'store.json'];
+function readCache(){try{return JSON.parse(localStorage.getItem(LS_CACHE)||'null');}catch(e){return null;}}
+async function fetchList(){
+  const urls=[];
+  if(cfg.owner)urls.push(`https://raw.githubusercontent.com/${cfg.owner}/${cfg.repo}/main/store.json?t=${Date.now()}`);
+  urls.push('store.json?t='+Date.now());
   for(const u of urls){
-    try{const r=await fetch(u,{cache:'no-store'});if(!r.ok)continue;apps=(await r.json()).apps||[];break;}catch(e){}
+    try{const r=await fetch(u,{cache:'no-store'});if(!r.ok)continue;const j=await r.json();if(Array.isArray(j.apps))return j.apps;}catch(e){}
   }
+  return null;
+}
+async function load(){
+  const c=readCache();
+  if(c&&Array.isArray(c.apps)){apps=c.apps;render();}
+  else $('grid').innerHTML='<div class="skel"></div>'.repeat(6);
+  const fresh=await fetchList();
+  if(fresh){apps=fresh;try{localStorage.setItem(LS_CACHE,JSON.stringify({apps}));}catch(e){}}
+  else if(!c){apps=null;}
   render();
 }
 function render(){
+  if(apps===null){
+    $('chips').innerHTML='';
+    $('grid').innerHTML='<div class="empty" style="grid-column:1/-1">Mağaza listesi şu an yüklenemedi.<br><button id="rt">Tekrar dene</button></div>';
+    $('rt').onclick=()=>{apps=[];load();};
+    return;
+  }
   const types=[...new Set(apps.map(a=>a.type).filter(Boolean))].sort();
+  if(type&&!types.includes(type))type='';
   $('chips').innerHTML=['',...types].map(t=>`<button class="chip ${t===type?'on':''}" data-t="${esc(t)}">${t?esc(t):'Tümü'}</button>`).join('');
   $('chips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{type=b.dataset.t;render();});
   const q=$('q').value.trim().toLowerCase();
@@ -93,7 +117,7 @@ function render(){
     <div class="shot" style="${cssUrl(a.shots&&a.shots[0])}"></div>
     <div class="ci"><div class="ico" style="${cssUrl(a.icon)}">${a.icon?'':esc((a.name||'?')[0])}</div>
     <div style="min-width:0"><div class="nm">${esc(a.name)}</div><div class="mt">${esc(a.type)} · ${esc(a.dev&&a.dev.name)}</div></div></div></button>`).join('')
-    :'<div class="empty" style="grid-column:1/-1">Henüz yayınlanmış uygulama yok.</div>';
+    :'<div class="empty" style="grid-column:1/-1">'+(apps.length?'Aramana uyan uygulama yok.':'Henüz yayınlanmış uygulama yok.')+'</div>';
   $('grid').querySelectorAll('.card').forEach(c=>c.onclick=()=>openApp(c.dataset.id));
 }
 function openApp(id){
@@ -101,16 +125,18 @@ function openApp(id){
   const d=a.dev||{};
   $('md').innerHTML=`<button class="x" id="cx">&times;</button>
     <div class="hd"><div class="ico" style="${cssUrl(a.icon)}">${a.icon?'':esc((a.name||'?')[0])}</div>
-    <div><div style="font-size:20px;font-weight:700">${esc(a.name)}</div><div class="mt">${esc(a.type)}</div></div>
+    <div style="min-width:0"><div style="font-size:20px;font-weight:700">${esc(a.name)}</div><div class="mt">${esc(a.type)}</div></div>
     <a class="go" href="${esc(a.url)}" target="_blank" rel="noopener">Aç</a></div>
     ${a.shots&&a.shots.length?`<div class="shots">${a.shots.map(s=>`<img src="${esc(s)}" alt="">`).join('')}</div>`:''}
     <div class="desc">${esc(a.desc)}</div>
     <div class="dev">${d.photo?`<img src="${esc(d.photo)}" alt="">`:`<i>${esc((d.name||'?')[0])}</i>`}<span>Geliştirici: <b style="color:var(--t)">${esc(d.name)}</b></span></div>`;
+  $('md').querySelectorAll('.shots img').forEach(i=>i.onclick=()=>{$('lbi').src=i.src;$('lb').classList.add('on');});
   $('ov').classList.add('on');$('cx').onclick=close;
 }
 function close(){$('ov').classList.remove('on');}
 $('ov').onclick=e=>{if(e.target.id==='ov')close();};
-document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+$('lb').onclick=()=>$('lb').classList.remove('on');
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('lb').classList.contains('on'))$('lb').classList.remove('on');else close();}});
 $('q').oninput=render;
 load();
 </script>
