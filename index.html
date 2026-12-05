@@ -5,140 +5,290 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0c">
 <title>VonStore</title>
-<!--vonstore-version:3-->
+<!--vonstore-version:4-->
 <style>
-:root{--bg:#0b0b0c;--s:#1c1c1e;--s2:#232326;--b:#333338;--t:#f5f5f6;--d:#b6b6bd;--f:#7a7a82;--r:#c42b1c;--r2:#e2402a;font-family:'Segoe UI',Inter,system-ui,sans-serif}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:linear-gradient(180deg,#141415,#0b0b0c 340px),var(--bg);color:var(--t);min-height:100vh;-webkit-font-smoothing:antialiased}
-button{font-family:inherit;cursor:pointer}
-header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;padding:12px 20px;padding-top:max(12px,env(safe-area-inset-top));background:rgba(20,20,21,.93);backdrop-filter:blur(16px);border-bottom:1px solid #26262a}
-.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:17px}
-.mark{width:28px;height:28px;border-radius:6px;background:var(--r);display:grid;place-items:center;font-size:13px}
-header input{flex:1;max-width:420px;margin-left:auto;background:var(--s);border:1px solid var(--b);border-radius:8px;padding:9px 13px;color:var(--t);font-size:14px;outline:0}
-header input:focus{border-color:var(--r)}
-main{max-width:1200px;margin:0 auto;padding:24px 20px 80px}
-h1{font-size:24px}.sub{color:var(--d);font-size:13.5px;margin:4px 0 18px}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
-.chip{background:var(--s);border:1px solid var(--b);color:var(--d);border-radius:20px;padding:6px 14px;font-size:13px}
-.chip.on{background:var(--r);border-color:var(--r);color:#fff}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
-.card{background:var(--s);border:1px solid #26262a;border-radius:12px;overflow:hidden;cursor:pointer;transition:.15s;text-align:left;color:inherit}
-.card:hover{border-color:var(--r);transform:translateY(-2px)}
+:root{--bg:#0b0b0c;--s:#1c1c1e;--s2:#232326;--s3:#2b2b2f;--b:#333338;--bs:#26262a;--t:#f5f5f6;--d:#b6b6bd;--f:#7a7a82;--r:#c42b1c;--r2:#e2402a;--g:#5fb87a;font-family:'Segoe UI Variable Text','Segoe UI',Inter,system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{background:linear-gradient(180deg,#171718,#0b0b0c 420px),var(--bg);color:var(--t);min-height:100vh;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;color:inherit}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:var(--b);border-radius:6px}
+header{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:14px;padding:11px 20px;padding-top:max(11px,env(safe-area-inset-top));background:rgba(16,16,17,.9);backdrop-filter:blur(18px) saturate(150%);border-bottom:1px solid var(--bs)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:.2px;cursor:pointer;flex:none}
+.mark{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--r2),var(--r));display:grid;place-items:center;font-size:12px;box-shadow:0 4px 14px rgba(196,43,28,.4)}
+.search{flex:1;max-width:460px;margin-left:auto;display:flex;align-items:center;gap:9px;background:var(--s);border:1px solid var(--b);border-radius:10px;padding:0 13px;transition:.15s}
+.search:focus-within{border-color:var(--r);box-shadow:0 0 0 3px rgba(196,43,28,.18)}
+.search input{flex:1;background:none;border:0;outline:0;color:var(--t);font-size:14px;padding:10px 0;min-width:0}
+.search kbd{font:11px ui-monospace,monospace;color:var(--f);border:1px solid var(--b);border-radius:5px;padding:1px 6px}
+.hbtn{background:var(--s);border:1px solid var(--b);border-radius:10px;height:38px;padding:0 13px;font-size:13px;color:var(--d);display:flex;align-items:center;gap:6px;flex:none;transition:.15s}
+.hbtn:hover{border-color:#4a4a50;color:var(--t)}.hbtn.on{background:var(--r);border-color:var(--r);color:#fff}
+main{max-width:1240px;margin:0 auto;padding:22px 20px 90px}
+/* hero */
+.hero{position:relative;border-radius:20px;overflow:hidden;height:300px;margin-bottom:26px;background:var(--s);border:1px solid var(--bs)}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity .6s;display:flex;align-items:flex-end;padding:28px;background:center/cover;cursor:pointer;pointer-events:none}
+.slide.on{opacity:1;pointer-events:auto}
+.slide::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(11,11,12,.96) 8%,rgba(11,11,12,.55) 55%,rgba(11,11,12,.25)),radial-gradient(circle at 85% 10%,rgba(196,43,28,.35),transparent 55%)}
+.slide>*{position:relative}
+.slide .ico{width:78px;height:78px;border-radius:18px;margin-right:16px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.slide h2{font-size:26px;line-height:1.15}.slide p{color:var(--d);font-size:13.5px;margin-top:5px;max-width:520px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.slide .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--r2);margin-bottom:6px}
+.slide .cta{margin-left:auto;align-self:center}
+.dots{position:absolute;right:20px;top:16px;display:flex;gap:6px;z-index:3}
+.dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.35);cursor:pointer;transition:.2s}.dots i.on{background:#fff;width:20px;border-radius:5px}
+/* toolbar */
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.chips{display:flex;gap:8px;overflow-x:auto;flex:1;padding-bottom:4px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{background:var(--s);border:1px solid var(--b);color:var(--d);border-radius:20px;padding:7px 15px;font-size:13px;white-space:nowrap;transition:.15s;flex:none}
+.chip:hover{border-color:#4a4a50;color:var(--t)}.chip.on{background:var(--r);border-color:var(--r);color:#fff}
+select{background:var(--s);border:1px solid var(--b);color:var(--d);border-radius:10px;height:36px;padding:0 10px;font:inherit;font-size:13px;outline:0;flex:none}
+.sec{display:flex;align-items:baseline;gap:10px;margin:6px 0 14px}.sec h2{font-size:19px}.sec span{color:var(--f);font-size:13px}
+.fchip{display:inline-flex;align-items:center;gap:8px;background:var(--red-dim,#4a1f1a);border:1px solid var(--r);border-radius:20px;padding:5px 8px 5px 14px;font-size:13px;margin-bottom:14px}
+.fchip button{background:none;border:0;font-size:16px;line-height:1;color:var(--d)}
+.row{display:flex;gap:14px;overflow-x:auto;padding-bottom:10px;margin-bottom:22px;scroll-snap-type:x proximity}
+.row .card{width:230px;flex:none;scroll-snap-align:start}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.card{position:relative;background:var(--s);border:1px solid var(--bs);border-radius:14px;overflow:hidden;cursor:pointer;transition:.18s;text-align:left;display:block;width:100%;animation:up .35s both}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}
+.card:hover{border-color:var(--r);transform:translateY(-3px);box-shadow:0 14px 30px -14px rgba(196,43,28,.55)}
 .shot{aspect-ratio:16/10;background:var(--s2) center/cover}
 .ci{display:flex;gap:11px;padding:12px;align-items:center}
-.ico{width:46px;height:46px;border-radius:10px;background:var(--r) center/cover;flex:none;display:grid;place-items:center;font-weight:700}
+.ico{width:48px;height:48px;border-radius:11px;background:var(--r) center/cover;flex:none;display:grid;place-items:center;font-weight:700;font-size:18px;color:#fff}
 .nm{font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mt{font-size:12px;color:var(--f);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.empty{text-align:center;color:var(--f);padding:80px 20px;line-height:1.7}
-.empty button{margin-top:14px;background:var(--s);border:1px solid var(--b);color:var(--t);border-radius:8px;padding:8px 18px;font-size:13.5px}
-.skel{height:190px;border-radius:12px;background:linear-gradient(90deg,var(--s),var(--s2),var(--s));background-size:200% 100%;animation:sk 1.2s infinite}
+.badge{position:absolute;top:9px;left:9px;font-size:10.5px;font-weight:700;background:var(--r);color:#fff;border-radius:10px;padding:2px 9px}
+.badge.up{background:#1f4d33;color:#8be0a8}
+.fav{position:absolute;top:7px;right:7px;width:30px;height:30px;border-radius:50%;background:rgba(11,11,12,.65);border:0;font-size:15px;display:grid;place-items:center;opacity:0;transition:.15s;backdrop-filter:blur(6px)}
+.card:hover .fav,.fav.on{opacity:1}.fav.on{color:var(--r2)}
+@media(hover:none){.fav{opacity:1}}
+.empty{text-align:center;color:var(--f);padding:70px 20px;line-height:1.8;grid-column:1/-1}
+.empty b{display:block;font-size:34px;margin-bottom:6px}
+.empty button,.btn{background:var(--s);border:1px solid var(--b);color:var(--t);border-radius:10px;padding:9px 20px;font-size:13.5px;margin-top:12px}
+.skel{height:200px;border-radius:14px;background:linear-gradient(90deg,var(--s),var(--s2),var(--s));background-size:200% 100%;animation:sk 1.2s infinite}
 @keyframes sk{to{background-position:-200% 0}}
-.ov{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:30px 14px;z-index:20}
+.foot{text-align:center;color:var(--f);font-size:12px;margin-top:40px}
+/* sheet */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:28px 14px;z-index:20}
 .ov.on{display:flex}
-.md{background:var(--s);border:1px solid var(--b);border-radius:14px;width:100%;max-width:760px;padding:22px;position:relative}
-.x{position:absolute;top:10px;right:14px;background:none;border:0;color:var(--d);font-size:26px;z-index:2}
-.hd{display:flex;gap:14px;align-items:center;margin-bottom:16px;padding-right:24px}.hd .ico{width:68px;height:68px;border-radius:15px}
-.go{background:var(--r);color:#fff;border:0;border-radius:8px;padding:10px 22px;font-weight:600;font-size:14px;margin-left:auto;text-decoration:none}
+.md{background:var(--s);border:1px solid var(--b);border-radius:18px;width:100%;max-width:820px;padding:24px;position:relative;animation:up .25s both;margin-bottom:30px}
+.x{position:absolute;top:12px;right:14px;background:var(--s3);border:0;border-radius:50%;width:32px;height:32px;font-size:20px;line-height:1;z-index:2;color:var(--d)}
+.hd{display:flex;gap:16px;align-items:center;margin-bottom:18px;padding-right:34px;flex-wrap:wrap}
+.hd .ico{width:84px;height:84px;border-radius:20px;font-size:30px}
+.hd h2{font-size:23px;line-height:1.2}
+.dl{color:var(--r2);font-size:13.5px;font-weight:600;background:none;border:0;padding:0;margin-top:3px}.dl:hover{text-decoration:underline}
+.acts{display:flex;gap:8px;margin-left:auto;align-items:center}
+.go{background:var(--r);color:#fff;border:0;border-radius:10px;padding:11px 30px;font-weight:700;font-size:14.5px;text-decoration:none;transition:.15s}
 .go:hover{background:var(--r2)}
-.shots{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;margin-bottom:14px;scroll-snap-type:x proximity}
-.shots img{height:240px;border-radius:9px;border:1px solid var(--b);cursor:zoom-in;scroll-snap-align:start;flex:none}
-.desc{color:var(--d);font-size:14px;line-height:1.6;white-space:pre-wrap}
-.dev{display:flex;align-items:center;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid #26262a;font-size:13px;color:var(--d)}
-.dev img,.dev i{width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--s2);display:grid;place-items:center;font-style:normal}
-.lb{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:30;padding:20px;cursor:zoom-out}
-.lb.on{display:flex}.lb img{max-width:100%;max-height:100%;border-radius:8px}
+.ib{background:var(--s3);border:1px solid var(--b);border-radius:10px;width:42px;height:42px;font-size:17px}.ib:hover{border-color:#55555c}.ib.on{color:var(--r2);border-color:var(--r)}
+.shots{display:flex;gap:11px;overflow-x:auto;padding-bottom:10px;margin-bottom:16px;scroll-snap-type:x proximity}
+.shots img{height:260px;border-radius:11px;border:1px solid var(--b);cursor:zoom-in;scroll-snap-align:start;flex:none;transition:.15s}.shots img:hover{border-color:var(--r)}
+h3{font-size:15px;margin:20px 0 8px}
+.desc{color:var(--d);font-size:14px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.desc.clamp{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.more{background:none;border:0;color:var(--r2);font-size:13px;font-weight:600;margin-top:6px;padding:0}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:6px}
+.info div{background:var(--s2);border:1px solid var(--bs);border-radius:11px;padding:11px 13px}
+.info small{display:block;color:var(--f);font-size:11.5px;margin-bottom:3px}.info b{font-size:14px;font-weight:600}
+.dev{display:flex;align-items:center;gap:11px;margin-top:20px;padding-top:16px;border-top:1px solid var(--bs);font-size:13.5px;color:var(--d)}
+.dev img,.dev i{width:40px;height:40px;border-radius:50%;object-fit:cover;background:var(--s3);display:grid;place-items:center;font-style:normal;font-weight:700}
+.mini .card{width:190px}.mini .shot{display:none}
+/* lightbox */
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.94);display:none;align-items:center;justify-content:center;z-index:40;padding:20px}
+.lb.on{display:flex}.lb img{max-width:100%;max-height:92vh;border-radius:10px;user-select:none}
+.lb button{position:absolute;background:rgba(255,255,255,.1);border:0;border-radius:50%;width:44px;height:44px;font-size:22px;color:#fff}
+.lb .l{left:16px}.lb .rr{right:16px}.lb .c{top:16px;right:16px}.lb button:hover{background:var(--r)}
+.lb span{position:absolute;bottom:18px;color:var(--d);font-size:13px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--s3);border:1px solid var(--b);border-radius:10px;padding:10px 18px;font-size:13.5px;opacity:0;transition:.25s;z-index:50;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+@media(max-width:640px){
+  header{gap:8px;padding:10px 12px}.brand span.t{display:none}.search kbd{display:none}
+  main{padding:14px 12px 80px}.hero{height:250px;border-radius:16px}.slide{padding:18px}.slide h2{font-size:20px}.slide .ico{width:60px;height:60px}.slide .cta{display:none}
+  .grid{grid-template-columns:repeat(2,1fr);gap:10px}.row .card{width:180px}
+  .md{padding:18px;border-radius:16px}.ov{padding:12px 8px}.hd .ico{width:68px;height:68px}.acts{width:100%;margin:0}.go{flex:1;text-align:center}
+  .shots img{height:210px}.bar{flex-wrap:wrap}.lb .l,.lb .rr{display:none}
+}
 </style>
 </head>
 <body>
 <header>
-  <div class="brand"><div class="mark">▶</div>VonStore</div>
-  <input id="q" placeholder="Uygulama veya oyun ara…">
+  <div class="brand" id="home"><div class="mark">▶</div><span class="t">VonStore</span></div>
+  <label class="search"><span style="opacity:.6">⌕</span><input id="q" placeholder="Uygulama, oyun veya geliştirici ara…" autocomplete="off"><kbd>/</kbd></label>
+  <button class="hbtn" id="savedBtn" title="Kaydedilenler">♥ <span id="savedN"></span></button>
+  <button class="hbtn" id="refresh" title="Yenile">↻</button>
 </header>
-<main>
-  <h1>Keşfet</h1>
-  <div class="sub">VonLab geliştiricilerinin yayınladığı uygulamalar ve oyunlar.</div>
-  <div class="chips" id="chips"></div>
-  <div class="grid" id="grid"></div>
+<main id="main">
+  <div id="heroBox"></div>
+  <div class="bar"><div class="chips" id="chips"></div>
+    <select id="sort"><option value="new">En yeni</option><option value="upd">Son güncellenen</option><option value="az">A → Z</option></select></div>
+  <div id="content"></div>
+  <div class="foot" id="foot"></div>
 </main>
 <div class="ov" id="ov"><div class="md" id="md"></div></div>
-<div class="lb" id="lb"><img id="lbi" alt=""></div>
+<div class="lb" id="lb"><button class="c" id="lc">×</button><button class="l" id="lp">‹</button><img id="lbi" alt=""><button class="rr" id="ln">›</button><span id="lbn"></span></div>
+<div class="toast" id="toast"></div>
 <script>
-/* Mağaza listesi "<kullanıcı>/<repo>/store.json" dosyasından okunur. Kullanıcı adı SORULMAZ:
-   1) VonConsole mağazayı yüklerken kullanıcı adını sayfaya gömer,
-   2) github.io adresinden otomatik bulunur,
-   3) hiçbiri yoksa aynı klasördeki store.json okunur.
-   Son başarılı liste cihazda saklanır, sayfa yenilenince anında görünür. */
+/* Kullanıcı adı SORULMAZ: VonConsole yüklerken sayfaya gömer / github.io adresinden bulunur / yoksa aynı klasördeki store.json okunur. */
 window.VONSTORE_CFG={"owner":"vonconsole-a11y","repo":"vonstore"};
-const LS_CACHE='vonstore_cache_v3';
+const LS_CACHE='vonstore_cache_v4',LS_FAV='vonstore_fav';
 const cfg=Object.assign({owner:'',repo:'vonstore'},window.VONSTORE_CFG||{});
 const hm=location.hostname.match(/^(.+)\.github\.io$/);
 if(hm){cfg.owner=hm[1];const p=location.pathname.split('/')[1];if(p&&p!=='index.html')cfg.repo=p;}
 const qs=new URLSearchParams(location.search);
 if(qs.get('owner'))cfg.owner=qs.get('owner');if(qs.get('repo'))cfg.repo=qs.get('repo');
 
-let apps=[],type='';
+let apps=[],type='',devF='',onlyFav=false,pushed=false,heroT=null,heroI=0;
+let favs=[];try{favs=JSON.parse(localStorage.getItem(LS_FAV)||'[]')}catch(e){}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const cssUrl=u=>u?`background-image:url('${String(u).replace(/'/g,'%27')}')`:'';
+const bg=u=>u?`background-image:url('${String(u).replace(/'/g,'%27')}')`:'';
+const hue=n=>{let h=0;for(const c of String(n||'?'))h=(h*31+c.charCodeAt(0))%360;return h};
+const icoStyle=a=>a.icon?bg(a.icon):`background:hsl(${hue(a.name)},55%,38%)`;
+const ts=a=>Date.parse(a.updatedAt||a.listedAt||'')||0, ls=a=>Date.parse(a.listedAt||'')||0;
+const DAY=864e5;
+function ago(t){if(!t)return'—';const d=Math.floor((Date.now()-t)/DAY);if(d<1)return'Bugün';if(d<2)return'Dün';if(d<30)return d+' gün önce';return new Date(t).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'})}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)}
+function saveFav(){try{localStorage.setItem(LS_FAV,JSON.stringify(favs))}catch(e){}$('savedN').textContent=favs.length||'';}
 
-function readCache(){try{return JSON.parse(localStorage.getItem(LS_CACHE)||'null');}catch(e){return null;}}
+/* ---- veri ---- */
 async function fetchList(){
   const urls=[];
   if(cfg.owner)urls.push(`https://raw.githubusercontent.com/${cfg.owner}/${cfg.repo}/main/store.json?t=${Date.now()}`);
   urls.push('store.json?t='+Date.now());
-  for(const u of urls){
-    try{const r=await fetch(u,{cache:'no-store'});if(!r.ok)continue;const j=await r.json();if(Array.isArray(j.apps))return j.apps;}catch(e){}
-  }
+  for(const u of urls){try{const r=await fetch(u,{cache:'no-store'});if(!r.ok)continue;const j=await r.json();if(Array.isArray(j.apps))return j.apps.filter(a=>a&&a.id&&a.url&&a.listed!==false)}catch(e){}}
   return null;
 }
-async function load(){
-  const c=readCache();
-  if(c&&Array.isArray(c.apps)){apps=c.apps;render();}
-  else $('grid').innerHTML='<div class="skel"></div>'.repeat(6);
+async function load(force){
+  let c=null;try{c=JSON.parse(localStorage.getItem(LS_CACHE)||'null')}catch(e){}
+  if(c&&Array.isArray(c.apps)&&!force){apps=c.apps;render();}
+  else{$('content').innerHTML='<div class="grid">'+'<div class="skel"></div>'.repeat(8)+'</div>';}
   const fresh=await fetchList();
-  if(fresh){apps=fresh;try{localStorage.setItem(LS_CACHE,JSON.stringify({apps}));}catch(e){}}
-  else if(!c){apps=null;}
-  render();
+  if(fresh){apps=fresh;try{localStorage.setItem(LS_CACHE,JSON.stringify({apps,at:Date.now()}))}catch(e){}if(force)toast('Liste yenilendi')}
+  else if(!(c&&c.apps)){apps=null}
+  else if(force)toast('Yenilenemedi, kayıtlı liste gösteriliyor');
+  render();syncHash();
 }
+
+/* ---- kartlar ---- */
+function card(a,i){
+  const fresh=Date.now()-ls(a)<14*DAY,upd=!fresh&&Date.now()-ts(a)<7*DAY;
+  return `<div class="card" data-id="${esc(a.id)}" style="animation-delay:${Math.min(i||0,12)*30}ms" role="button" tabindex="0">
+    ${fresh?'<span class="badge">Yeni</span>':upd?'<span class="badge up">Güncellendi</span>':''}
+    <button class="fav ${favs.includes(a.id)?'on':''}" data-fav="${esc(a.id)}" title="Kaydet">${favs.includes(a.id)?'♥':'♡'}</button>
+    <div class="shot" style="${bg(a.shots&&a.shots[0])}"></div>
+    <div class="ci"><div class="ico" style="${icoStyle(a)}">${a.icon?'':esc((a.name||'?')[0])}</div>
+    <div style="min-width:0"><div class="nm">${esc(a.name)}</div><div class="mt">${esc(a.type)} · ${esc(a.dev&&a.dev.name)}</div></div></div></div>`;
+}
+function bindCards(root){
+  root.querySelectorAll('.card').forEach(c=>{
+    c.onclick=e=>{if(e.target.closest('[data-fav]'))return;openApp(c.dataset.id)};
+    c.onkeydown=e=>{if(e.key==='Enter')openApp(c.dataset.id)};
+  });
+  root.querySelectorAll('[data-fav]').forEach(b=>b.onclick=e=>{e.stopPropagation();toggleFav(b.dataset.fav)});
+}
+function toggleFav(id){const i=favs.indexOf(id);i>-1?favs.splice(i,1):favs.push(id);saveFav();toast(i>-1?'Kaydedilenlerden çıkarıldı':'Kaydedildi');render();if($('ov').classList.contains('on'))openApp(id,true)}
+
+/* ---- hero ---- */
+function hero(list){
+  clearInterval(heroT);
+  const pick=[...list].sort((a,b)=>ls(b)-ls(a)).filter(a=>a.shots&&a.shots.length).slice(0,5);
+  if(!pick.length)return'';
+  heroI=0;
+  setTimeout(()=>{
+    const sl=[...document.querySelectorAll('.slide')],dt=[...document.querySelectorAll('.dots i')];
+    const go=n=>{heroI=(n+sl.length)%sl.length;sl.forEach((s,i)=>s.classList.toggle('on',i===heroI));dt.forEach((s,i)=>s.classList.toggle('on',i===heroI))};
+    dt.forEach((d,i)=>d.onclick=()=>go(i));
+    sl.forEach(s=>s.onclick=()=>openApp(s.dataset.id));
+    if(sl.length>1)heroT=setInterval(()=>go(heroI+1),5500);
+  });
+  return `<div class="hero">${pick.map((a,i)=>`<div class="slide ${i?'':'on'}" data-id="${esc(a.id)}" style="${bg(a.shots[0])}">
+    <div class="ico" style="${icoStyle(a)}">${a.icon?'':esc((a.name||'?')[0])}</div>
+    <div><span class="tag">${Date.now()-ls(a)<14*DAY?'Yeni':'Öne çıkan'} · ${esc(a.type)}</span><h2>${esc(a.name)}</h2><p>${esc(a.desc)}</p></div>
+    <span class="go cta">Görüntüle</span></div>`).join('')}
+    <div class="dots">${pick.length>1?pick.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join(''):''}</div></div>`;
+}
+
+/* ---- ana görünüm ---- */
 function render(){
+  $('savedN').textContent=favs.length||'';$('savedBtn').classList.toggle('on',onlyFav);
   if(apps===null){
-    $('chips').innerHTML='';
-    $('grid').innerHTML='<div class="empty" style="grid-column:1/-1">Mağaza listesi şu an yüklenemedi.<br><button id="rt">Tekrar dene</button></div>';
-    $('rt').onclick=()=>{apps=[];load();};
-    return;
+    $('heroBox').innerHTML='';$('chips').innerHTML='';
+    $('content').innerHTML='<div class="grid"><div class="empty"><b>📡</b>Mağaza listesi şu an yüklenemedi.<br><button id="rt">Tekrar dene</button></div></div>';
+    $('rt').onclick=()=>{apps=[];load(true)};return;
   }
   const types=[...new Set(apps.map(a=>a.type).filter(Boolean))].sort();
   if(type&&!types.includes(type))type='';
-  $('chips').innerHTML=['',...types].map(t=>`<button class="chip ${t===type?'on':''}" data-t="${esc(t)}">${t?esc(t):'Tümü'}</button>`).join('');
-  $('chips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{type=b.dataset.t;render();});
-  const q=$('q').value.trim().toLowerCase();
-  const list=apps.filter(a=>(!type||a.type===type)&&(!q||(a.name+' '+(a.dev&&a.dev.name)+' '+a.type).toLowerCase().includes(q)));
-  $('grid').innerHTML=list.length?list.map(a=>`<button class="card" data-id="${esc(a.id)}">
-    <div class="shot" style="${cssUrl(a.shots&&a.shots[0])}"></div>
-    <div class="ci"><div class="ico" style="${cssUrl(a.icon)}">${a.icon?'':esc((a.name||'?')[0])}</div>
-    <div style="min-width:0"><div class="nm">${esc(a.name)}</div><div class="mt">${esc(a.type)} · ${esc(a.dev&&a.dev.name)}</div></div></div></button>`).join('')
-    :'<div class="empty" style="grid-column:1/-1">'+(apps.length?'Aramana uyan uygulama yok.':'Henüz yayınlanmış uygulama yok.')+'</div>';
-  $('grid').querySelectorAll('.card').forEach(c=>c.onclick=()=>openApp(c.dataset.id));
+  $('chips').innerHTML=['',...types].map(t=>`<button class="chip ${t===type?'on':''}" data-t="${esc(t)}">${t?esc(t):'Tümü'} ${t?'':`<small style="opacity:.7">${apps.length}</small>`}</button>`).join('');
+  $('chips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{type=b.dataset.t;render()});
+  const q=$('q').value.trim().toLowerCase(),sort=$('sort').value;
+  let list=apps.filter(a=>(!type||a.type===type)&&(!devF||(a.dev&&a.dev.name)===devF)&&(!onlyFav||favs.includes(a.id))&&(!q||(a.name+' '+(a.dev&&a.dev.name)+' '+a.type+' '+(a.desc||'')).toLowerCase().includes(q)));
+  list.sort(sort==='az'?(a,b)=>String(a.name).localeCompare(b.name,'tr'):sort==='upd'?(a,b)=>ts(b)-ts(a):(a,b)=>ls(b)-ls(a));
+  const plain=!q&&!type&&!devF&&!onlyFav;
+  $('heroBox').innerHTML=plain&&apps.length?hero(apps):(clearInterval(heroT),'');
+  let h='';
+  if(devF)h+=`<div class="fchip">Geliştirici: <b>${esc(devF)}</b><button id="cdev">×</button></div>`;
+  if(plain&&list.length>6){
+    const nw=[...apps].sort((a,b)=>ls(b)-ls(a)).slice(0,8);
+    h+=`<div class="sec"><h2>Yeni eklenenler</h2></div><div class="row">${nw.map(card).join('')}</div>`;
+  }
+  h+=`<div class="sec"><h2>${onlyFav?'Kaydedilenler':plain?'Tüm uygulamalar':'Sonuçlar'}</h2><span>${list.length} uygulama</span></div>`;
+  h+=`<div class="grid">${list.length?list.map(card).join(''):`<div class="empty"><b>${onlyFav?'♡':apps.length?'🔍':'🎮'}</b>${onlyFav?'Henüz bir şey kaydetmedin.':apps.length?'Aramana uyan uygulama yok.':'Henüz yayınlanmış uygulama yok.'}</div>`}</div>`;
+  $('content').innerHTML=h;bindCards($('content'));
+  const cd=$('cdev');if(cd)cd.onclick=()=>{devF='';render()};
+  const at=(()=>{try{return JSON.parse(localStorage.getItem(LS_CACHE)).at}catch(e){return 0}})();
+  $('foot').textContent=apps.length?`${apps.length} uygulama · VonLab geliştiricileri${at?' · son yenileme '+new Date(at).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}):''}`:'';
 }
-function openApp(id){
-  const a=apps.find(x=>x.id===id);if(!a)return;
-  const d=a.dev||{};
-  $('md').innerHTML=`<button class="x" id="cx">&times;</button>
-    <div class="hd"><div class="ico" style="${cssUrl(a.icon)}">${a.icon?'':esc((a.name||'?')[0])}</div>
-    <div style="min-width:0"><div style="font-size:20px;font-weight:700">${esc(a.name)}</div><div class="mt">${esc(a.type)}</div></div>
-    <a class="go" href="${esc(a.url)}" target="_blank" rel="noopener">Aç</a></div>
-    ${a.shots&&a.shots.length?`<div class="shots">${a.shots.map(s=>`<img src="${esc(s)}" alt="">`).join('')}</div>`:''}
-    <div class="desc">${esc(a.desc)}</div>
+
+/* ---- detay ---- */
+function openApp(id,silent){
+  const a=apps&&apps.find(x=>x.id===id);if(!a)return;
+  const d=a.dev||{},isFav=favs.includes(a.id);
+  const others=apps.filter(x=>x.id!==a.id&&d.name&&x.dev&&x.dev.name===d.name).slice(0,8);
+  const like=apps.filter(x=>x.id!==a.id&&x.type===a.type&&!others.includes(x)).slice(0,8);
+  $('md').innerHTML=`<button class="x" id="cx" title="Kapat">×</button>
+    <div class="hd"><div class="ico" style="${icoStyle(a)}">${a.icon?'':esc((a.name||'?')[0])}</div>
+    <div style="min-width:0;flex:1"><h2>${esc(a.name)}</h2><button class="dl" id="dv">${esc(d.name)}</button><div class="mt" style="margin-top:3px">${esc(a.type)}</div></div>
+    <div class="acts"><button class="ib ${isFav?'on':''}" id="fv" title="Kaydet">${isFav?'♥':'♡'}</button><button class="ib" id="sh" title="Bağlantıyı paylaş">⤴</button><a class="go" href="${esc(a.url)}" target="_blank" rel="noopener">Aç</a></div></div>
+    ${a.shots&&a.shots.length?`<div class="shots">${a.shots.map((s,i)=>`<img src="${esc(s)}" data-i="${i}" alt="Ekran görüntüsü ${i+1}" loading="lazy">`).join('')}</div>`:''}
+    <h3>Hakkında</h3><div class="desc clamp" id="ds">${esc(a.desc)}</div><button class="more" id="mr" style="display:none">Daha fazla göster</button>
+    <h3>Bilgiler</h3><div class="info"><div><small>Tür</small><b>${esc(a.type)}</b></div><div><small>Yayın tarihi</small><b>${esc(ago(ls(a)))}</b></div><div><small>Son güncelleme</small><b>${esc(ago(ts(a)))}</b></div><div><small>Geliştirici</small><b>${esc(d.name)}</b></div></div>
+    ${others.length?`<h3>${esc(d.name)} geliştiricisinin diğer uygulamaları</h3><div class="row mini">${others.map(card).join('')}</div>`:''}
+    ${like.length?`<h3>Benzer uygulamalar</h3><div class="row mini">${like.map(card).join('')}</div>`:''}
     <div class="dev">${d.photo?`<img src="${esc(d.photo)}" alt="">`:`<i>${esc((d.name||'?')[0])}</i>`}<span>Geliştirici: <b style="color:var(--t)">${esc(d.name)}</b></span></div>`;
-  $('md').querySelectorAll('.shots img').forEach(i=>i.onclick=()=>{$('lbi').src=i.src;$('lb').classList.add('on');});
-  $('ov').classList.add('on');$('cx').onclick=close;
+  const ds=$('ds');if(ds.scrollHeight>ds.clientHeight+2){$('mr').style.display='block';$('mr').onclick=()=>{const c=ds.classList.toggle('clamp');$('mr').textContent=c?'Daha fazla göster':'Daha az göster'}}
+  $('md').querySelectorAll('.shots img').forEach(i=>i.onclick=()=>lb(a.shots,+i.dataset.i));
+  $('cx').onclick=close;$('fv').onclick=()=>toggleFav(a.id);
+  $('dv').onclick=()=>{devF=d.name;type='';close();render();scrollTo(0,0)};
+  $('sh').onclick=async()=>{const u=location.href.split('#')[0]+'#app='+encodeURIComponent(a.id);try{if(navigator.share)await navigator.share({title:a.name,url:u});else{await navigator.clipboard.writeText(u);toast('Bağlantı kopyalandı')}}catch(e){}};
+  bindCards($('md'));
+  $('ov').classList.add('on');document.body.style.overflow='hidden';$('ov').scrollTop=0;
+  if(!silent&&location.hash!=='#app='+encodeURIComponent(a.id)){pushed=true;history.pushState(null,'','#app='+encodeURIComponent(a.id));document.title=a.name+' · VonStore'}
 }
-function close(){$('ov').classList.remove('on');}
-$('ov').onclick=e=>{if(e.target.id==='ov')close();};
-$('lb').onclick=()=>$('lb').classList.remove('on');
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('lb').classList.contains('on'))$('lb').classList.remove('on');else close();}});
-$('q').oninput=render;
-load();
+function hide(){$('ov').classList.remove('on');document.body.style.overflow='';document.title='VonStore'}
+function close(){if(pushed&&/^#app=/.test(location.hash)){pushed=false;history.back()}else{if(/^#app=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);hide()}}
+function syncHash(){const m=location.hash.match(/^#app=(.+)$/);if(m&&apps){const id=decodeURIComponent(m[1]);if(apps.find(x=>x.id===id)){openApp(id,true);return}}hide()}
+addEventListener('popstate',syncHash);
+$('ov').onclick=e=>{if(e.target.id==='ov')close()};
+
+/* ---- lightbox ---- */
+let L={a:[],i:0};
+function lb(a,i){L={a,i};showLb();$('lb').classList.add('on')}
+function showLb(){$('lbi').src=L.a[L.i];$('lbn').textContent=(L.i+1)+' / '+L.a.length}
+const lbGo=n=>{L.i=(L.i+n+L.a.length)%L.a.length;showLb()};
+$('lp').onclick=e=>{e.stopPropagation();lbGo(-1)};$('ln').onclick=e=>{e.stopPropagation();lbGo(1)};$('lc').onclick=()=>$('lb').classList.remove('on');
+$('lb').onclick=e=>{if(e.target.id!=='lbi')$('lb').classList.remove('on')};
+let tx=0;$('lb').addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+$('lb').addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)lbGo(d<0?1:-1)});
+
+/* ---- olaylar ---- */
+document.addEventListener('keydown',e=>{
+  if($('lb').classList.contains('on')){if(e.key==='Escape')$('lb').classList.remove('on');if(e.key==='ArrowLeft')lbGo(-1);if(e.key==='ArrowRight')lbGo(1);return}
+  if(e.key==='Escape'&&$('ov').classList.contains('on'))close();
+  if(e.key==='/'&&document.activeElement.tagName!=='INPUT'){e.preventDefault();$('q').focus()}
+});
+$('q').oninput=render;$('sort').onchange=render;
+$('savedBtn').onclick=()=>{onlyFav=!onlyFav;render()};
+$('refresh').onclick=()=>load(true);
+$('home').onclick=()=>{type='';devF='';onlyFav=false;$('q').value='';render();scrollTo(0,0)};
+saveFav();load();
 </script>
 </body>
 </html>
