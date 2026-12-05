@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0c">
 <title>VonStore</title>
-<!--vonstore-version:12-->
+<!--vonstore-version:11-->
 <style>
 :root{--bg:#0b0b0c;--s:#1c1c1e;--s2:#232326;--s3:#2b2b2f;--b:#333338;--bs:#26262a;--t:#f5f5f6;--d:#b6b6bd;--f:#7a7a82;--r:#c42b1c;--r2:#e2402a;--hb:rgba(16,16,17,.92);--g1:#171718;font-family:'Segoe UI Variable Text','Segoe UI',Inter,system-ui,sans-serif}
 html[data-theme=light]{--bg:#f4f4f6;--s:#fff;--s2:#f0f0f3;--s3:#e6e6ea;--b:#d4d4da;--bs:#e3e3e8;--t:#1a1a1c;--d:#54545c;--f:#85858d;--hb:rgba(255,255,255,.9);--g1:#fff}
@@ -336,13 +336,6 @@ html{overscroll-behavior-y:contain}
 .mini .ico{width:36px;height:36px;border-radius:9px;font-size:15px}
 .mini b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;font-weight:600}
 .mini .go{flex:none;order:0;padding:8px 22px;font-size:14px}
-
-/* ===== v12: çoklu duyuru düğmesi ===== */
-.abtn{border:1.5px solid rgb(var(--c))}
-.abtn.o{background:transparent;color:rgb(var(--c))}
-.abtn.s{background:rgba(var(--c),.18);color:rgb(var(--c));border-color:transparent}
-.slide .abtn.o,.slide .abtn.s{color:#fff;border-color:rgba(255,255,255,.7)}
-.act{gap:8px}
 </style>
 </head>
 <body>
@@ -436,9 +429,7 @@ const akey=a=>a.id+'@'+(a.rev||0);
 const unseenN=()=>activeAnns().filter(a=>!annSeen.includes(akey(a))).length;
 function markAnnSeen(l){l.forEach(a=>{if(!annSeen.includes(akey(a)))annSeen.push(akey(a))});annSeen=annSeen.slice(-300);try{localStorage.setItem(LS_ANS,JSON.stringify(annSeen))}catch(e){}}
 const cdHtml=a=>{const t=ats(a.countdownTo);return t===null?'':`<span class="acd" data-cd="${t}">${CLK}${a.countdownLabel?`<em>${esc(a.countdownLabel)}</em>`:''}<b></b></span>`};
-const bUrl=u=>/^(https?:\/\/\S+|mailto:\S+@\S+|tel:[+\d\s().-]{3,})$/i.test(String(u||'').trim())?String(u).trim():'';
-const btnsOf=a=>(Array.isArray(a.buttons)?a.buttons:(a.btnText?[{text:a.btnText,url:a.btnUrl,style:'p',newTab:true}]:[])).filter(b=>b&&b.text&&bUrl(b.url)).slice(0,4);
-const actHtml=(a,u)=>{const c=cdHtml(a),b=btnsOf(a).map(x=>{const w=/^https?:/i.test(x.url);return `<a class="abtn${x.style==='o'?' o':x.style==='s'?' s':''}" href="${esc(bUrl(x.url))}"${w?(x.newTab===false?' target="_self"':' target="_blank" rel="noopener"'):''}>${esc(x.text)}</a>`}).join('');return c||b?`<div class="act">${c}${b}</div>`:''};
+const actHtml=(a,u)=>{const c=cdHtml(a),b=u&&a.btnText?`<a class="abtn" href="${esc(u)}" target="_blank" rel="noopener">${esc(a.btnText)}</a>`:'';return c||b?`<div class="act">${c}${b}</div>`:''};
 function cdText(ms){if(ms<=0)return null;const s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),p=n=>String(n).padStart(2,'0');return(d?d+' gün ':'')+p(h)+':'+p(m)+':'+p(s%60)}
 function tickCd(){const n=Date.now();document.querySelectorAll('[data-cd]').forEach(el=>{const t=cdText(+el.dataset.cd-n),b=el.querySelector('b');if(!b)return;el.classList.toggle('done',t===null);b.textContent=t===null?'Zamanı geldi':t})}
 const annSig=()=>anns.map(a=>a&&a.id+':'+astate(a)).join('|');let sigLast='';
