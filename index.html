@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0c">
 <title>VonStore</title>
-<!--vonstore-version:9-->
+<!--vonstore-version:10-->
 <style>
 :root{--bg:#0b0b0c;--s:#1c1c1e;--s2:#232326;--s3:#2b2b2f;--b:#333338;--bs:#26262a;--t:#f5f5f6;--d:#b6b6bd;--f:#7a7a82;--r:#c42b1c;--r2:#e2402a;--hb:rgba(16,16,17,.92);--g1:#171718;font-family:'Segoe UI Variable Text','Segoe UI',Inter,system-ui,sans-serif}
 html[data-theme=light]{--bg:#f4f4f6;--s:#fff;--s2:#f0f0f3;--s3:#e6e6ea;--b:#d4d4da;--bs:#e3e3e8;--t:#1a1a1c;--d:#54545c;--f:#85858d;--hb:rgba(255,255,255,.9);--g1:#fff}
@@ -275,6 +275,34 @@ main{padding:6px 16px 110px}
   header{gap:8px}.hbtn{width:42px;height:42px}#refresh{display:none}
 }
 @media(min-width:981px){.tile{width:140px}.tile .ico{width:124px;height:124px;border-radius:28px}.slide{height:300px}.go{flex:0 0 auto;padding:12px 56px}.acts .pill{flex:0 0 auto}}
+
+/* ===== v10 ===== */
+.av{width:44px;height:44px;aspect-ratio:1/1;object-fit:cover;border-radius:50%;flex:none;font-size:18px}
+.dvp .av{width:84px;height:84px}.dvc .av{width:38px;height:38px}
+.devc{display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--s);border:1px solid var(--bs);border-radius:20px;cursor:pointer;transition:.15s}
+.devc:hover{border-color:var(--r)}.devc .av{width:56px;height:56px;font-size:22px}
+.devc .dci{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.devc small{color:var(--f);font-size:12px}.devc b{font-size:16px}.devc span{color:var(--r2);font-size:12.5px;font-weight:600}
+.devc i{font-style:normal;font-size:26px;color:var(--f)}
+.hero.one{padding:0 16px}.hero.one .slide{flex-basis:100%;max-width:none}
+@media(min-width:981px){.slide{flex-basis:min(92%,820px)}.hero.one .slide{flex-basis:100%}}
+.slide.ann{align-items:center;padding:22px 24px;border:1px solid rgba(var(--c),.4);background:radial-gradient(circle at 100% 0,rgba(var(--c),.4),transparent 55%),linear-gradient(135deg,rgba(var(--c),.22),#101012 70%)}
+.slide.ann.img{background-size:cover}
+.aic{width:42px;height:42px;border-radius:13px;background:rgba(var(--c),.22);border:1px solid rgba(var(--c),.45);display:grid;place-items:center;margin-bottom:10px;flex:none}
+.aic svg{width:22px;height:22px;fill:none;stroke:rgb(var(--c));stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.slide.ann .tag{margin-bottom:6px}
+.slide.ann h2{margin-bottom:2px}
+.acard{border:1px solid rgba(var(--c),.35);border-left:1px solid rgba(var(--c),.35);border-radius:22px;background:linear-gradient(160deg,rgba(var(--c),.15),var(--s) 60%)}
+.acard .ah{gap:10px}.acard .aic{width:36px;height:36px;border-radius:11px;margin:0}.acard .aic svg{width:19px;height:19px}
+.acard h3{font-size:19px;margin-top:12px}
+.acard .apill{background:rgba(var(--c),.15);border:0}
+.ptitle .mt{background:var(--s2);border-radius:14px;padding:3px 12px;font-size:12.5px}
+.empty{max-width:440px;margin:36px auto;padding:36px 24px;background:var(--s);border:1px dashed var(--b);border-radius:24px}
+.empty b{width:76px;height:76px;border-radius:50%;background:var(--s2);display:grid;place-items:center;margin:0 auto 12px;font-size:34px}
+.tile,.card,.wide,.devc,.acard{transition:transform .12s,background .15s,border-color .15s}
+.tile:active,.card:active,.wide:active,.devc:active{transform:scale(.97)}
+header{border-bottom:1px solid transparent;transition:border-color .2s,box-shadow .2s}
+header.sc{border-color:var(--bs);box-shadow:0 6px 18px -12px rgba(0,0,0,.7)}
+.foot{padding-bottom:10px}
 </style>
 </head>
 <body>
@@ -373,9 +401,9 @@ function cdText(ms){if(ms<=0)return null;const s=Math.floor(ms/1000),d=Math.floo
 function tickCd(){const n=Date.now();document.querySelectorAll('[data-cd]').forEach(el=>{const t=cdText(+el.dataset.cd-n),b=el.querySelector('b');if(!b)return;el.classList.toggle('done',t===null);b.textContent=t===null?'Zamanı geldi':t})}
 const annSig=()=>anns.map(a=>a&&a.id+':'+astate(a)).join('|');let sigLast='';
 function annSlide(x,k){const lv=alv(x),L=ANNLV[lv],img=aimg(x),u=safeUrl(x.btnUrl);
-  return `<div class="slide ann lv-${lv}${img?' img':''} ${k?'':'on'}" data-ann="1"${img?` style="${esc(bg(img))}"`:''}><span class="big">${L.i}</span><div class="tx"><span class="tag">${L.t}</span><h2>${esc(x.title)}</h2>${x.text?`<p>${linkify(x.text)}</p>`:''}${actHtml(x,u)}</div></div>`}
+  return `<div class="slide ann lv-${lv}${img?' img':''} ${k?'':'on'}" data-ann="1"${img?` style="${esc(bg(img))}"`:''}><span class="big">${L.i}</span><div class="tx"><span class="aic">${L.i}</span><span class="tag">${L.t}</span><h2>${esc(x.title)}</h2>${x.text?`<p>${linkify(x.text)}</p>`:''}${actHtml(x,u)}</div></div>`}
 function acard(a,i,past){const lv=alv(a),L=ANNLV[lv],img=aimg(a),u=safeUrl(a.btnUrl),w=ats(a.startAt)||(a.at?Date.parse(a.at):0);
-  return `<article class="acard lv-${lv}${past?' past':''}" style="animation-delay:${Math.min(i||0,10)*40}ms">${img?`<img src="${esc(img)}" alt="" loading="lazy">`:''}<div class="acb"><div class="ah"><span class="apill">${L.t}</span>${a.pinned?'<span class="apill">Sabit</span>':''}<small>${w?fdate(w):''}</small></div><h3>${esc(a.title)}</h3>${a.text?`<div class="atx">${linkify(a.text)}</div>`:''}${past?'':actHtml(a,u)}</div></article>`}
+  return `<article class="acard lv-${lv}${past?' past':''}" style="animation-delay:${Math.min(i||0,10)*40}ms">${img?`<img src="${esc(img)}" alt="" loading="lazy">`:''}<div class="acb"><div class="ah"><span class="aic">${L.i}</span><span class="apill">${L.t}</span>${a.pinned?'<span class="apill">Sabit</span>':''}<small>${w?fdate(w):''}</small></div><h3>${esc(a.title)}</h3>${a.text?`<div class="atx">${linkify(a.text)}</div>`:''}${past?'':actHtml(a,u)}</div></article>`}
 function annPage(){
   const live=activeAnns(),past=pastAnns();
   let h=`<div class="ptitle"><h1>Duyurular</h1><span class="mt">${live.length} aktif</span></div>`;
@@ -443,7 +471,7 @@ function hero(items){
     sl.forEach(s=>{if(s.dataset.id)s.onclick=()=>go('#app='+encodeURIComponent(s.dataset.id));else if(s.dataset.ann){s.onclick=e=>{if(!e.target.closest('a'))go('#ann')}}});
     tickCd();rs();
   });
-  return `<div class="herow"><div class="hero">${items.map((x,k)=>x.ann?annSlide(x,k)
+  return `<div class="herow"><div class="hero${items.length===1?' one':''}">${items.map((x,k)=>x.ann?annSlide(x,k)
     :`<div class="slide app" data-id="${esc(x.id)}" style="${bg(x.shots[0])}"><div class="ico" style="${icoStyle(x)}">${x.icon?'':esc((x.name||'?')[0])}</div><div style="min-width:0"><span class="tag">${Date.now()-ls(x)<14*DAY?'Yeni':'Öne çıkan'} · ${esc(x.type)}</span><h2>${esc(x.name)}</h2><p>${esc(x.tagline||x.desc)}</p></div><span class="go cta">${isGame(x)?'Oyna':'Aç'}</span></div>`).join('')}</div>
     ${items.length>1?`<div class="dots">${items.map((_,k)=>`<i class="${k?'':'on'}"></i>`).join('')}</div>`:''}</div>`;
 }
@@ -516,7 +544,7 @@ function detail(a){
     ${a.website||a.email?`<div class="blk"><h3>Uygulama desteği</h3><div class="sup">${a.website?`<a href="${esc(a.website)}" target="_blank" rel="noopener">🌐 Web sitesi<span class="mt" style="margin-left:auto">${esc(a.website.replace(/^https?:\/\//,''))}</span></a>`:''}${a.email?`<a href="mailto:${esc(a.email)}">✉️ E-posta<span class="mt" style="margin-left:auto">${esc(a.email)}</span></a>`:''}</div></div>`:''}
     ${others.length?`<div class="blk"><div class="sec"><h2>${esc(d.name)} geliştiricisinin diğer uygulamaları</h2><button class="more" data-more="d:${esc(d.name)}">Tümünü gör ›</button></div><div class="row">${others.slice(0,12).map(tile).join('')}</div></div>`:''}
     ${like.length?`<div class="blk"><div class="sec"><h2>Benzer ${g?'oyunlar':'uygulamalar'}</h2><button class="more" data-more="c:${esc(a.type)}">Tümünü gör ›</button></div><div class="row">${like.slice(0,12).map(tile).join('')}</div></div>`:''}
-    <div class="blk" style="display:flex;align-items:center;gap:12px">${avatar(d.name,d.photo,'')}<div><div class="mt">Geliştirici</div><b>${esc(d.name)}</b></div></div>`;
+    <div class="blk devc" data-dev="${esc(d.name)}" role="button" tabindex="0">${avatar(d.name,d.photo,'')}<div class="dci"><small>Geliştirici</small><b>${esc(d.name)}</b><span>Tüm uygulamalarını gör</span></div><i>›</i></div>`;
   document.title=a.name+' · VonStore';
   const ds=$('ds');if(ds.scrollHeight>ds.clientHeight+2){$('mr').style.display='block';$('mr').onclick=()=>{const c=ds.classList.toggle('clamp');$('mr').textContent=c?'Daha fazla göster':'Daha az göster'}}
   $('view').querySelectorAll('.shots img').forEach(i=>i.onclick=()=>lb(a.shots,+i.dataset.i));
@@ -559,6 +587,7 @@ $('theme').onclick=()=>{const l=document.documentElement.dataset.theme!=='light'
 const soft=()=>{if(document.visibilityState==='visible'&&Date.now()-lastLoad>25000)load()};
 document.addEventListener('visibilitychange',soft);addEventListener('focus',soft);
 addEventListener('pageshow',e=>{if(e.persisted)lastLoad=0;soft()});addEventListener('online',()=>{lastLoad=0;soft()});
+addEventListener('scroll',()=>document.querySelector('header').classList.toggle('sc',scrollY>8),{passive:true});
 window._tn=0;setInterval(()=>{tickCd();if(document.visibilityState==='visible'&&Date.now()-lastLoad>60000)load();if(++window._tn%5===0&&Array.isArray(apps)&&annSig()!==sigLast&&!inDetail())route()},1000);
 $('refresh').onclick=()=>load(true);
 $('home').onclick=()=>setTab('home');
