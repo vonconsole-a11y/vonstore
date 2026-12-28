@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0c">
 <title>VonStore</title>
-<!--vonstore-version:12-->
-<meta name="application-version" content="1.2.4">
+<!--vonstore-version:13-->
+<meta name="application-version" content="1.3.0">
 <style>
 :root{--bg:#0b0b0c;--s:#1c1c1e;--s2:#232326;--s3:#2b2b2f;--b:#333338;--bs:#26262a;--t:#f5f5f6;--d:#b6b6bd;--f:#7a7a82;--r:#c42b1c;--r2:#e2402a;--hb:rgba(16,16,17,.92);--g1:#171718;font-family:'Segoe UI Variable Text','Segoe UI',Inter,system-ui,sans-serif}
 html[data-theme=light]{--bg:#f4f4f6;--s:#fff;--s2:#f0f0f3;--s3:#e6e6ea;--b:#d4d4da;--bs:#e3e3e8;--t:#1a1a1c;--d:#54545c;--f:#85858d;--hb:rgba(255,255,255,.9);--g1:#fff}
@@ -198,6 +198,13 @@ header{gap:10px}.search{min-width:0}.search input{min-width:0;width:100%}.hbtn{f
   .ptitle h1{font-size:22px}.acard h3{font-size:17px}
   .acts .pill{padding:11px 16px}.dh h1{word-break:break-word}
 }
+ 
+.download-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.download-card{border:1px solid var(--b);background:var(--s);border-radius:14px;padding:15px;display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0;overflow-wrap:anywhere}
+.download-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;width:100%}
+.download-req{font-size:13px;color:var(--d);line-height:1.5;white-space:pre-wrap;width:100%}.download-req b{display:block;color:var(--t);margin-bottom:4px}
+#downloadSection{scroll-margin-top:90px}.acts{flex-wrap:wrap}.download-card .pill{margin-top:auto;text-decoration:none}
+@media(max-width:650px){.bnav .pi{width:100%;max-width:55px}.bnav button{font-size:10px;white-space:nowrap}.download-grid{grid-template-columns:1fr}}
 </style>
 <style>
 /* ===== v9 · Play Store tarzı + telefon optimizasyonu ===== */
@@ -410,7 +417,7 @@ main{padding:15px 15px calc(92px + env(safe-area-inset-bottom))}.sec{margin:20px
 window.VONSTORE_CFG={"owner":"vonconsole-a11y","repo":"vonstore"};
 const LS_CACHE='vonstore_cache_v6',LS_FAV='vonstore_fav',LS_UI='vonstore_ui',LS_ANC='vonstore_ann_cache',LS_ANS='vonstore_ann_seen';
 const GAMES=['Aksiyon','Macera','Bulmaca','Strateji','Simülasyon','Yarış','Spor','Rol'];
-const TABS=[['home','🏠','Keşfet'],['games','🎮','Oyunlar'],['apps','🧩','Uygulamalar'],['ann','📢','Duyurular'],['lib','♥','Kitaplığım']];
+const TABS=[['home','🏠','Keşfet'],['games','🎮','Oyunlar'],['apps','🧩','Uygulamalar'],['books','📚','Kitaplar'],['ann','📢','Duyurular'],['lib','♥','Kitaplığım']];
 const cfg=Object.assign({owner:'',repo:'vonstore'},window.VONSTORE_CFG||{});
 const hm=location.hostname.match(/^(.+)\.github\.io$/);
 if(hm){cfg.owner=hm[1];const p=location.pathname.split('/')[1];if(p&&p!=='index.html')cfg.repo=p;}
@@ -428,7 +435,30 @@ const bg=u=>u?`background-image:url('${esc(String(u).replace(/'/g,'%27').replace
 const hue=n=>{let h=0;for(const c of String(n||'?'))h=(h*31+c.charCodeAt(0))%360;return h};
 const icoStyle=a=>a.icon?bg(a.icon):`background:hsl(${hue(a.name)},55%,38%)`;
 const ts=a=>Date.parse(a.updatedAt||a.listedAt||'')||0, ls=a=>Date.parse(a.listedAt||'')||0;
-const DAY=864e5, isGame=a=>GAMES.includes(a.type);
+const DAY=864e5;
+const kindOf=a=>['game','app','book'].includes(a.kind)?a.kind:GAMES.includes(a.type)?'game':'app';
+const isGame=a=>kindOf(a)==='game', isBook=a=>kindOf(a)==='book';
+const kindLabel=a=>({game:'Oyun',app:'Uygulama',book:'Kitap'})[kindOf(a)];
+const inTab=(a,t)=>t==='games'?isGame(a):t==='apps'?kindOf(a)==='app':t==='books'?isBook(a):true;
+const PLAT={android:'Android · APK',windows:'Windows · ZIP',pdf:'PDF',word:'Word'};
+const devicePlatform=()=>{const p=navigator.userAgentData?.platform||'',u=navigator.userAgent||'';return /Android/i.test(p+' '+u)?'android':/Windows/i.test(p+' '+u)?'windows':/iPhone|iPad|iPod|iOS/i.test(p+' '+u)?'ios':'other'};
+const downloadsOf=a=>(Array.isArray(a.downloads)?a.downloads:[]).filter(x=>x&&Object.hasOwn(PLAT,x.platform)&&safeUrl(x.url));
+const orderedDownloads=a=>{const p=devicePlatform();return [...downloadsOf(a)].sort((x,y)=>Number(y.platform===p)-Number(x.platform===p))};
+const downloadSize=n=>Number.isFinite(+n)&&+n>0?(+n>=1073741824?(+n/1073741824).toFixed(2)+' GB':+n>=1048576?(+n/1048576).toFixed(1)+' MB':Math.ceil(+n/1024)+' KB'):'';
+const platformText=a=>downloadsOf(a).length?downloadsOf(a).map(x=>PLAT[x.platform]).join(' · '):'Web';
+const publicAction=(a,mini=false)=>{
+ const files=orderedDownloads(a);
+ if(!files.length)return safeUrl(a.url)?`<a class="go" href="${esc(safeUrl(a.url))}" target="_blank" rel="noopener">${isGame(a)?'Oyna':'Aç'}</a>`:'';
+ const p=devicePlatform(),match=files.find(x=>x.platform===p),book=isBook(a),main=book?files[0]:match;
+ if(mini)return main?`<a class="go" href="${esc(main.url)}" target="_blank" rel="noopener">${book?'İndir':main.platform==='android'?'APK indir':'ZIP indir'}</a>`:'<a class="go" href="#downloadSection" data-jump-download>İndirmeler</a>';
+ return (main?[main,...files.filter(x=>x!==main)]:files).map(x=>`<a class="${x===main?'go':'pill'}" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(PLAT[x.platform])} indir${downloadSize(x.size)?' · '+esc(downloadSize(x.size)):''}</a>`).join('');
+};
+const downloadSection=a=>{
+ const files=orderedDownloads(a);if(!files.length)return '';
+ const p=devicePlatform(),match=files.find(x=>x.platform===p);
+ const hint=isBook(a)?'Bir dosya biçimi seç.':match?`${PLAT[p]} bu cihaz için önerilir.`:p==='ios'?'iOS sürümü mevcut değil. Aşağıdaki dosyalar diğer platformlar içindir.':'Cihazına uygun platformu seç; uyumluluğu gereksinimlerden kontrol et.';
+ return `<div class="blk" id="downloadSection"><h3>İndirmeler ve gereksinimler</h3><p class="mt" style="margin-bottom:12px">${esc(hint)}</p><div class="download-grid">${files.map(x=>`<div class="download-card"><div class="download-top"><b>${esc(PLAT[x.platform])}</b>${x.platform===p?'<span class="badge">Bu cihaz için</span>':''}</div><span class="mt">${esc(x.name||'')}${downloadSize(x.size)?' · '+esc(downloadSize(x.size)):''}</span><div class="download-req"><b>${isBook(a)?'Okuma gereksinimleri':'Minimum sistem gereksinimleri'}</b><div>${esc(x.requirements||'Belirtilmemiş')}</div></div><a class="pill" href="${esc(x.url)}" target="_blank" rel="noopener">İndir</a></div>`).join('')}</div></div>`;
+};
 const fdate=t=>t?new Date(t).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}):'—';
 function ago(t){if(!t)return'—';const d=Math.floor((Date.now()-t)/DAY);if(d<1)return'Bugün';if(d<2)return'Dün';if(d<30)return d+' gün önce';return fdate(t)}
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)}
@@ -447,7 +477,7 @@ let loading=null,lastLoad=0,ready=false;
 const inDetail=()=>location.hash.startsWith('#app=');
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 function applyAnns(aj){if(!(aj&&Array.isArray(aj.announcements)))return false;const ch=JSON.stringify(aj.announcements)!==JSON.stringify(anns);anns=aj.announcements;put(LS_ANC,anns);return ch}
-function applyApps(j){if(!(j&&Array.isArray(j.apps)))return false;const na=j.apps.filter(a=>a&&a.id&&a.url&&a.listed!==false);const ch=JSON.stringify(na)!==JSON.stringify(apps);apps=na;put(LS_CACHE,{apps,at:Date.now()});return ch}
+function applyApps(j){if(!(j&&Array.isArray(j.apps)))return false;const na=j.apps.filter(a=>a&&a.id&&(safeUrl(a.url)||downloadsOf(a).length)&&a.listed!==false);const ch=JSON.stringify(na)!==JSON.stringify(apps);apps=na;put(LS_CACHE,{apps,at:Date.now()});return ch}
 /* duyurular ve mağaza listesi birbirini BEKLEMEZ; hangisi önce gelirse hemen ekrana basılır */
 function load(force){
   if(loading)return loading;
@@ -511,7 +541,7 @@ function route(){
   if(apps===null){$('view').innerHTML=hero(activeAnns().map(a=>Object.assign({ann:1},a)))+'<div class="grid"><div class="empty" style="max-width:none;margin:0;border-radius:18px;color:white;background:linear-gradient(#09090b5c,#09090bed),var(--peak) center 34%/cover;padding:72px 15px"><b style="background:#17171acc">'+svgi(IC.apps)+'</b>Mağaza listesi şu an yüklenemedi.<br>Bağlantını kontrol et. Birazdan tekrar deneyeceğiz.<br><button class="btn" id="rt">Şimdi dene</button></div></div>';$('rt').onclick=()=>load(true);clearTimeout(window._rt);window._rt=setTimeout(()=>{if(apps===null)load()},8000);return}
   if(m){const a=apps.find(x=>x.id===decodeURIComponent(m[1]));if(a){detail(a);return}}
   const t=h.replace('#','');
-  if(['home','games','apps','lib','ann'].includes(t)&&t!==tab){tab=t;cat='';devF=''}
+  if(['home','games','apps','books','lib','ann'].includes(t)&&t!==tab){tab=t;cat='';devF=''}
   else if(!t&&tab!=='home'&&!m){tab='home';cat='';devF=''}
   document.title='VonStore';
   renderNav();list();
@@ -527,7 +557,7 @@ function renderNav(){
   $('bnav').innerHTML=TABS.map(([k,e,l])=>`<button class="${on===k?'on':''}" data-t="${k}"><span class="pi">${svgi(IC[k])}</span>${l}${k==='ann'&&unseenN()?'<i class="bd"></i>':''}</button>`).join('');
   $('bnav').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
 }
-function openCat(c){tab=GAMES.includes(c)?'games':'apps';cat=c;devF='';$('q').value='';go(location.hash==='#'+tab?'#'+tab:'#'+tab);route();scrollTo(0,0)}
+function openCat(c){const matches=apps.filter(a=>a.type===c),kinds=[...new Set(matches.map(kindOf))];if(!['games','apps','books'].includes(tab)||!matches.some(a=>inTab(a,tab)))tab=kinds.length===1?({game:'games',app:'apps',book:'books'})[kinds[0]]:'home';cat=c;devF='';$('q').value='';go(tab==='home'?'#':'#'+tab);route();scrollTo(0,0)}
 
 /* ---- bileşenler ---- */
 function badge(a){return Date.now()-ls(a)<14*DAY?'<span class="badge">Yeni</span>':(Date.now()-ts(a)<7*DAY&&ts(a)>ls(a)+DAY?'<span class="badge up">Güncellendi</span>':'')}
@@ -535,7 +565,7 @@ function tile(a,i){return `<div class="tile" data-id="${esc(a.id)}" style="anima
 function wide(a){return `<div class="wide" data-id="${esc(a.id)}" role="button" tabindex="0"><div class="shot" style="${bg(a.shots&&a.shots[0])}"></div><div class="ci"><div class="ico" style="${icoStyle(a)}">${a.icon?'':esc((a.name||'?')[0])}</div><div style="min-width:0"><div class="nm">${esc(a.name)}</div><div class="mt">${esc(a.tagline||a.type)}</div></div></div></div>`}
 function card(a,i){
  const f=favs.includes(a.id),cover=a.shots&&a.shots[0];
- return `<div class="card" data-id="${esc(a.id)}" role="button" tabindex="0"><div class="cover" style="${cover?bg(cover):'background-image:var(--peak);background-position:center 32%'}"></div><div class="ci"><span class="ico" style="${icoStyle(a)}">${a.icon?'':esc((a.name||'?')[0])}</span><div class="cb"><div class="nm">${esc(a.name)}</div><div class="mt">${[a.type,a.dev&&a.dev.name].filter(Boolean).map(esc).join(' · ')}</div></div></div><button class="fav ${f?'on':''}" data-fav="${esc(a.id)}" aria-pressed="${f}" aria-label="${f?'Kitaplıktan çıkar':'Kitaplığa ekle'}">${svgi(IC.lib)}</button></div>`
+ return `<div class="card" data-id="${esc(a.id)}" role="button" tabindex="0"><div class="cover" style="${cover?bg(cover):'background-image:var(--peak);background-position:center 32%'}"></div><div class="ci"><span class="ico" style="${icoStyle(a)}">${a.icon?'':esc((a.name||'?')[0])}</span><div class="cb"><div class="nm">${esc(a.name)}</div><div class="mt">${[a.type,platformText(a),a.dev&&a.dev.name].filter(Boolean).map(esc).join(' · ')}</div></div></div><button class="fav ${f?'on':''}" data-fav="${esc(a.id)}" aria-pressed="${f}" aria-label="${f?'Kitaplıktan çıkar':'Kitaplığa ekle'}">${svgi(IC.lib)}</button></div>`
 }
 function bind(root){
   root.querySelectorAll('[data-id]').forEach(c=>{c.onclick=e=>{if(e.target.closest('[data-fav]'))return;go('#app='+encodeURIComponent(c.dataset.id))};c.onkeydown=e=>{if(e.target===c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();c.onclick(e)}}});
@@ -547,7 +577,7 @@ function toggleFav(id){const i=favs.indexOf(id);i>-1?favs.splice(i,1):favs.push(
 const sec=(t,more,mk)=>`<div class="sec"><h2>${esc(t)}</h2>${more?`<button class="more" data-more="${esc(more)}">Tümünü gör ›</button>`:''}</div>`;
 
 /* ---- büyük pano: duyurular + öne çıkanlar ---- */
-const IC={home:'<path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>',games:'<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10v5M4.5 12.5h5M16 11h.01M18.5 14h.01"/>',apps:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',ann:'<path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/>',lib:'<path d="M12 21s-8-5.2-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 10c0 5.8-8 11-8 11z"/>'};
+const IC={books:'<path d="M4 4h6a3 3 0 013 3v14a3 3 0 00-3-3H4zM20 4h-4a3 3 0 00-3 3v14a3 3 0 013-3h4z"/>',home:'<path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>',games:'<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10v5M4.5 12.5h5M16 11h.01M18.5 14h.01"/>',apps:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',ann:'<path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/>',lib:'<path d="M12 21s-8-5.2-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 10c0 5.8-8 11-8 11z"/>'};
 function lrow(a,i){return `<div class="lr" data-id="${esc(a.id)}" role="button" tabindex="0"><div class="ico" style="${icoStyle(a)}">${a.icon?'':esc((a.name||'?')[0])}</div><div class="lc"><div class="nm">${esc(a.name)}</div><div class="mt">${esc(a.type)} · ${esc(a.age||'3+')}</div><div class="mt">${esc(a.dev&&a.dev.name||'')}</div></div></div>`}
 function hero(items){
   if(!items.length)return'';
@@ -575,19 +605,19 @@ function list(){
   clearInterval(heroT);
   const q=$('q').value.trim().toLowerCase(),view=$('view');
   if(tab==='ann'&&!q&&!devF&&!cat){annPage();return}
-  const base=apps.filter(a=>tab==='games'?isGame(a):tab==='apps'?!isGame(a):true);
+  const base=apps.filter(a=>inTab(a,tab));
   let h='';
   const srt=l=>[...l].sort(sort==='az'?(a,b)=>String(a.name).localeCompare(b.name,'tr'):sort==='upd'?(a,b)=>ts(b)-ts(a):(a,b)=>ls(b)-ls(a));
   const sortSel=`<select id="srt"><option value="new">En yeni</option><option value="upd">Son güncellenen</option><option value="az">A → Z</option></select>`;
   if(q||devF||cat||tab==='lib'){
-    let l=apps.filter(a=>(!cat||a.type===cat)&&(!devF||(a.dev&&a.dev.name)===devF)&&(tab!=='lib'||favs.includes(a.id))&&(tab==='games'&&!q&&!devF?isGame(a):tab==='apps'&&!q&&!devF?!isGame(a):true)&&(!q||(a.name+' '+(a.dev&&a.dev.name)+' '+a.type+' '+(a.tagline||'')+' '+(a.desc||'')+' '+(a.tags||[]).join(' ')).toLowerCase().includes(q)));
+    let l=apps.filter(a=>(!cat||a.type===cat)&&(!devF||(a.dev&&a.dev.name)===devF)&&(tab!=='lib'||favs.includes(a.id))&&inTab(a,tab)&&(!q||(a.name+' '+(a.dev&&a.dev.name)+' '+a.type+' '+(a.tagline||'')+' '+(a.desc||'')+' '+(a.tags||[]).join(' ')).toLowerCase().includes(q)));
     l=srt(l);
     if(devF){const d=(apps.find(a=>a.dev&&a.dev.name===devF)||{}).dev||{};h+=`<div class="dvp">${avatar(devF,d.photo,'')}<div><h1 style="font-size:26px">${esc(devF)}</h1><div class="mt" style="font-size:13.5px">${l.length} uygulama</div></div></div>`}
     else h+=`<div class="ptitle"><h1>${q?'“'+esc($('q').value.trim())+'” için sonuçlar':tab==='lib'?'Kitaplığım':esc(cat)}</h1><span class="mt">${l.length} sonuç</span>${sortSel}</div>`;
-    const types=[...new Set((q||devF?apps:base).map(a=>a.type).filter(Boolean))].sort();
+    const types=[...new Set((devF?apps:base).map(a=>a.type).filter(Boolean))].sort();
     if((q||devF)&&types.length>1)h+=`<div class="chips"><button class="chip ${cat?'':'on'}" data-ct="">Tümü</button>${types.map(t=>`<button class="chip ${cat===t?'on':''}" data-ct="${esc(t)}">${esc(t)}</button>`).join('')}</div>`;
-    else if(cat&&!q)h+=`<div class="chips"><button class="chip" data-ct="">‹ Tüm ${tab==='games'?'oyunlar':'uygulamalar'}</button></div>`;
-    h+=`<div class="grid">${l.length?l.map(card).join(''):`<div class="empty"><b>${tab==='lib'?svgi(IC.lib):svgi(IC.apps)}</b>${tab==='lib'?'Kitaplığın boş. Kartlardaki ♡ ile uygulama ekleyebilirsin.':'Aramana uyan uygulama yok.'}</div>`}</div>`;
+    else if(cat&&!q)h+=`<div class="chips"><button class="chip" data-ct="">‹ Tüm ${tab==='games'?'oyunlar':tab==='books'?'kitaplar':'uygulamalar'}</button></div>`;
+    h+=`<div class="grid">${l.length?l.map(card).join(''):`<div class="empty"><b>${tab==='lib'?svgi(IC.lib):svgi(IC.apps)}</b>${tab==='lib'?'Kitaplığın boş. Kartlardaki ♡ ile uygulama ekleyebilirsin.':'Aramana uyan içerik yok.'}</div>`}</div>`;
     view.innerHTML=h;bind(view);
     const s=$('srt');if(s){s.value=sort;s.onchange=()=>{sort=s.value;list()}}
     view.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>{cat=b.dataset.ct;list();renderNav()});
@@ -600,15 +630,16 @@ function list(){
   h+=hero(items.slice(0,8));
   if(tab!=='home'){const t=[...new Set(base.map(a=>a.type))].sort();if(t.length>1)h+=`<div class="chips">${t.map(c=>`<button class="chip" data-ct="${esc(c)}">${esc(c)}</button>`).join('')}</div>`}
   if(tab==='home'){const t=[...new Set(base.map(a=>a.type).filter(Boolean))].sort();if(t.length>1)h+=`<div class="chips">${t.map(c=>`<button class="chip" data-ct="${esc(c)}">${esc(c)}</button>`).join('')}</div>`}
-  if(!base.length)h+=`<div class="empty"><b>${svgi(IC.games)}</b>${apps.length?'Bu bölümde henüz bir şey yok.':'Henüz yayınlanmış uygulama yok.'}</div>`;
+  if(!base.length)h+=`<div class="empty"><b>${svgi(IC.games)}</b>${apps.length?'Bu bölümde henüz bir şey yok.':'Henüz yayınlanmış içerik yok.'}</div>`;
   const nw=[...base].sort((a,b)=>ls(b)-ls(a));
-  if(nw.length)h+=sec(tab==='games'?'Yeni oyunlar':tab==='apps'?'Yeni uygulamalar':'Yeni çıkanlar',null)+`<div class="grid">${nw.slice(0,12).map(card).join('')}</div>`;
+  if(tab==='home'){for(const [k,title] of [['games','Oyunlar'],['apps','Uygulamalar'],['books','Kitaplar']]){const group=nw.filter(a=>inTab(a,k));if(group.length)h+=sec(title,k)+`<div class="grid">${group.slice(0,8).map(card).join('')}</div>`;}}
+  else if(nw.length)h+=sec(tab==='games'?'Yeni oyunlar':tab==='books'?'Yeni kitaplar':'Yeni uygulamalar',null)+`<div class="grid">${nw.slice(0,12).map(card).join('')}</div>`;
   
   const up=base.filter(a=>ts(a)>ls(a)+DAY&&Date.now()-ts(a)<30*DAY).sort((a,b)=>ts(b)-ts(a));
   if(up.length)h+=sec('Güncellenenler',null)+`<div class="row">${up.slice(0,12).map(tile).join('')}</div>`;
   const by={};base.forEach(a=>(by[a.type]=by[a.type]||[]).push(a));
   Object.keys(by).sort((a,b)=>by[b].length-by[a].length).slice(0,tab==='home'?4:8).forEach(c=>{
-    h+=sec(c+(GAMES.includes(c)?' oyunları':' uygulamaları'),'c:'+c)+`<div class="row">${srt(by[c]).map(tile).join('')}</div>`});
+    h+=sec(c,'c:'+c)+`<div class="row">${srt(by[c]).map(tile).join('')}</div>`});
   const m={};base.forEach(a=>{const n=a.dev&&a.dev.name;if(!n)return;(m[n]=m[n]||{n,p:a.dev.photo,c:0}).c++});
   const ds=Object.values(m);
   if(ds.length>1)h+=sec('Geliştiriciler',null)+`<div class="devs">${ds.map(d=>`<button class="dvc" data-dev="${esc(d.n)}">${avatar(d.n,d.p,'')}<span><b>${esc(d.n)}</b><small>${d.c} uygulama</small></span></button>`).join('')}</div>`;
@@ -616,28 +647,28 @@ function list(){
   view.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>{cat=b.dataset.ct;list();renderNav();renderNav();scrollTo(0,0)});
   foot();
 }
-function foot(){let at=0;try{at=JSON.parse(localStorage.getItem(LS_CACHE)).at}catch(e){}$('foot').textContent=apps&&apps.length?`${apps.length} uygulama · VonLab geliştiricileri${at?' · son yenileme '+new Date(at).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}):''}`:''}
+function foot(){let at=0;try{at=JSON.parse(localStorage.getItem(LS_CACHE)).at}catch(e){}$('foot').textContent=apps&&apps.length?`${apps.length} içerik · VonLab geliştiricileri${at?' · son yenileme '+new Date(at).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}):''}`:''}
 
 /* ---- ayrıntı sayfası (Play Store tarzı) ---- */
 function detail(a){
   const d=a.dev||{},fav=favs.includes(a.id),g=isGame(a);
   const others=apps.filter(x=>x.id!==a.id&&d.name&&x.dev&&x.dev.name===d.name);
-  const like=apps.filter(x=>x.id!==a.id&&x.type===a.type&&!others.includes(x));
+  const like=apps.filter(x=>x.id!==a.id&&kindOf(x)===kindOf(a)&&x.type===a.type&&!others.includes(x));
   const age=a.age||'3+';
   const row=(k,v)=>v?`<tr><td>${k}</td><td>${v}</td></tr>`:'';
   $('view').innerHTML=`<button class="back" id="bk">← Geri</button>
     <div class="dh"><div class="ico" style="${icoStyle(a)}">${a.icon?'':esc((a.name||'?')[0])}</div>
       <div style="min-width:0;flex:1"><h1>${esc(a.name)}</h1><button class="dev-l" data-dev="${esc(d.name)}">${esc(d.name)}</button>${a.tagline?`<div class="tagl">${esc(a.tagline)}</div>`:''}
-        <div class="acts" style="margin-top:18px"><a class="go" href="${esc(a.url)}" target="_blank" rel="noopener">${g?'Oyna':'Aç'}</a><button class="pill ${fav?'on':''}" id="fv">${fav?'♥ Kitaplığımda':'♡ Kitaplığıma ekle'}</button><button class="pill" id="sh">⤴ Paylaş</button></div></div></div>
-    <div class="stats"><div class="stat"><b>${esc(a.type)}</b><small>${g?'Oyun':'Uygulama'}</small></div><div class="stat"><b><span class="age ${ageCls(age)}">${esc(age)}</span></b><small>Yaş sınırı</small></div>${a.version?`<div class="stat"><b>${esc(a.version)}</b><small>Sürüm</small></div>`:''}<div class="stat"><b>${esc(ago(ts(a)))}</b><small>Son güncelleme</small></div></div>
+        <div class="acts" style="margin-top:18px">${publicAction(a)}<button class="pill ${fav?'on':''}" id="fv">${fav?'♥ Kitaplığımda':'♡ Kitaplığıma ekle'}</button><button class="pill" id="sh">⤴ Paylaş</button></div></div></div>
+    <div class="stats"><div class="stat"><b>${esc(a.type)}</b><small>${kindLabel(a)}</small></div><div class="stat"><b><span class="age ${ageCls(age)}">${esc(age)}</span></b><small>Yaş sınırı</small></div>${a.version?`<div class="stat"><b>${esc(a.version)}</b><small>Sürüm</small></div>`:''}<div class="stat"><b>${esc(ago(ts(a)))}</b><small>Son güncelleme</small></div></div>
     ${a.shots&&a.shots.length?`<div class="shots">${a.shots.map((s,i)=>`<img src="${esc(s)}" data-i="${i}" alt="Ekran görüntüsü ${i+1}" loading="lazy">`).join('')}</div>`:''}
-    <div class="blk"><h3>${g?'Bu oyun hakkında':'Bu uygulama hakkında'}</h3>${a.tagline?`<div style="font-weight:700;margin-bottom:8px">${esc(a.tagline)}</div>`:''}<div class="desc clamp" id="ds">${esc(a.desc)}</div><button class="more2" id="mr" style="display:none">Daha fazla göster</button>
+    <div class="blk"><h3>${isBook(a)?'Bu kitap hakkında':g?'Bu oyun hakkında':'Bu uygulama hakkında'}</h3>${a.tagline?`<div style="font-weight:700;margin-bottom:8px">${esc(a.tagline)}</div>`:''}<div class="desc clamp" id="ds">${esc(a.desc)}</div><button class="more2" id="mr" style="display:none">Daha fazla göster</button>
       ${a.tags&&a.tags.length?`<div class="tags">${a.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}</div>
     ${a.whatsNew?`<div class="blk"><h3>Yenilikler</h3><div class="wn"><small>${a.version?'Sürüm '+esc(a.version)+' · ':''}${esc(ago(ts(a)))}</small><div class="desc">${esc(a.whatsNew)}</div></div></div>`:''}
-    <div class="blk"><h3>Uygulama bilgileri</h3><table class="itab">${row('Sürüm',esc(a.version))}${row('Yayın tarihi',esc(fdate(ls(a))))}${row('Son güncelleme',esc(fdate(ts(a))))}${row('Tür',esc(a.type))}${row('Yaş sınırı',`<span class="age ${ageCls(age)}">${esc(age)}</span>`)}${row('Geliştirici',esc(d.name))}${row('Çalışma biçimi','Tarayıcıda çalışır, kurulum gerekmez')}${row('Fiyat','Ücretsiz')}</table></div>
-    ${a.website||a.email?`<div class="blk"><h3>Uygulama desteği</h3><div class="sup">${a.website?`<a href="${esc(a.website)}" target="_blank" rel="noopener">🌐 Web sitesi<span class="mt" style="margin-left:auto">${esc(a.website.replace(/^https?:\/\//,''))}</span></a>`:''}${a.email?`<a href="mailto:${esc(a.email)}">✉️ E-posta<span class="mt" style="margin-left:auto">${esc(a.email)}</span></a>`:''}</div></div>`:''}
+    ${downloadSection(a)}<div class="blk"><h3>${kindLabel(a)} bilgileri</h3><table class="itab">${row('Sürüm',esc(a.version))}${row('Yayın tarihi',esc(fdate(ls(a))))}${row('Son güncelleme',esc(fdate(ts(a))))}${row('Tür',esc(a.type))}${row('Yaş sınırı',`<span class="age ${ageCls(age)}">${esc(age)}</span>`)}${row('Geliştirici',esc(d.name))}${row('Platform / biçim',esc(platformText(a)))}${row('Çalışma biçimi',downloadsOf(a).length?(isBook(a)?'Dosya olarak indir':'İndir ve kur / çalıştır'):'Tarayıcıda çalışır, kurulum gerekmez')}${row('Fiyat','Ücretsiz')}</table></div>
+    ${a.website||a.email?`<div class="blk"><h3>Destek</h3><div class="sup">${a.website?`<a href="${esc(a.website)}" target="_blank" rel="noopener">🌐 Web sitesi<span class="mt" style="margin-left:auto">${esc(a.website.replace(/^https?:\/\//,''))}</span></a>`:''}${a.email?`<a href="mailto:${esc(a.email)}">✉️ E-posta<span class="mt" style="margin-left:auto">${esc(a.email)}</span></a>`:''}</div></div>`:''}
     ${others.length?`<div class="blk"><div class="sec"><h2>${esc(d.name)} geliştiricisinin diğer uygulamaları</h2><button class="more" data-more="d:${esc(d.name)}">Tümünü gör ›</button></div><div class="row">${others.slice(0,12).map(tile).join('')}</div></div>`:''}
-    ${like.length?`<div class="blk"><div class="sec"><h2>Benzer ${g?'oyunlar':'uygulamalar'}</h2><button class="more" data-more="c:${esc(a.type)}">Tümünü gör ›</button></div><div class="row">${like.slice(0,12).map(tile).join('')}</div></div>`:''}
+    ${like.length?`<div class="blk"><div class="sec"><h2>Benzer ${isBook(a)?'kitaplar':g?'oyunlar':'uygulamalar'}</h2><button class="more" data-more="c:${esc(a.type)}">Tümünü gör ›</button></div><div class="row">${like.slice(0,12).map(tile).join('')}</div></div>`:''}
     <div class="blk devc" data-dev="${esc(d.name)}" role="button" tabindex="0">${avatar(d.name,d.photo,'')}<div class="dci"><small>Geliştirici</small><b>${esc(d.name)}</b><span>Tüm uygulamalarını gör</span></div><i>›</i></div>`;
   document.title=a.name+' · VonStore';
   const ds=$('ds');if(ds.scrollHeight>ds.clientHeight+2){$('mr').style.display='block';$('mr').onclick=()=>{const c=ds.classList.toggle('clamp');$('mr').textContent=c?'Daha fazla göster':'Daha az göster'}}
@@ -646,7 +677,7 @@ function detail(a){
   $('fv').onclick=()=>toggleFav(a.id);
   $('sh').onclick=async()=>{const u=location.href.split('#')[0]+'#app='+encodeURIComponent(a.id);try{if(navigator.share)await navigator.share({title:a.name,url:u});else{await navigator.clipboard.writeText(u);toast('Bağlantı kopyalandı')}}catch(e){}};
   bind($('view'));foot();scrollTo(0,0);
-  const mn=document.createElement('div');mn.className='mini';mn.innerHTML=`<button class="mb" id="mbk">←</button><div class="ico" style="${icoStyle(a)}">${a.icon?'':esc((a.name||'?')[0])}</div><b>${esc(a.name)}</b><a class="go" href="${esc(a.url)}" target="_blank" rel="noopener">${g?'Oyna':'Aç'}</a>`;$('view').prepend(mn);$('mbk').onclick=()=>$('bk').click();
+  const mn=document.createElement('div');mn.className='mini';mn.innerHTML=`<button class="mb" id="mbk">←</button><div class="ico" style="${icoStyle(a)}">${a.icon?'':esc((a.name||'?')[0])}</div><b>${esc(a.name)}</b>${publicAction(a,true)}`;$('view').prepend(mn);$('mbk').onclick=()=>$('bk').click();mn.querySelector('[data-jump-download]')?.addEventListener('click',e=>{e.preventDefault();$('downloadSection')?.scrollIntoView({behavior:'smooth',block:'start'})});
   const cta=$('view').querySelector('.dh .go');if(cta&&window.IntersectionObserver)new IntersectionObserver(e=>mn.classList.toggle('on',!e[0].isIntersecting&&e[0].boundingClientRect.top<0)).observe(cta);
 }
 
